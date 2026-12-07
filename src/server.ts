@@ -9,13 +9,13 @@ import {
 } from "@paymos/sdk";
 
 export interface PaymosServerConfig {
-  /** Paymos Merchant API key (e.g. pm_live_... or pm_test_...) */
+  /** Paymos Merchant API key (e.g. pk_live_... or pk_test_...) */
   apiKey: string;
   /** Paymos Merchant API secret */
   apiSecret: string;
-  /** Paymos Project ID (UUID) used as default for invoice creation */
+  /** Paymos Project ID (prj_...) used as default for invoice creation */
   projectId?: string;
-  /** Paymos webhook signing secret (whsec_...) for X-Paymos-Signature verification */
+  /** Paymos webhook signing secret (whsec_...) for X-Webhook-Signature verification */
   webhookSecret?: string;
   /** Optional API base URL (defaults to https://api.paymos.io) */
   baseUrl?: string;
@@ -25,7 +25,6 @@ export interface PaymosServerConfig {
 
 export interface PaymosWebhookHeaders {
   "x-webhook-signature"?: string | string[];
-  "x-paymos-signature"?: string | string[];
   [key: string]: string | string[] | undefined;
 }
 
@@ -158,8 +157,7 @@ export async function createPaymosCheckout(
 
 function extractWebhookSignatureHeader(headers: PaymosWebhookHeaders): string {
   for (const [k, v] of Object.entries(headers)) {
-    const lower = k.toLowerCase();
-    if (lower === "x-webhook-signature" || lower === "x-paymos-signature") {
+    if (k.toLowerCase() === "x-webhook-signature") {
       const val = firstHeader(v).trim();
       if (val) {
         return val;

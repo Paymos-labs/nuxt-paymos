@@ -1,8 +1,8 @@
 # @paymos/nuxt
 
-Official [Paymos](https://paymos.io) non-custodial stablecoin payment module for **Nuxt 3** and **Nuxt 4**.
+Official [Paymos](https://paymos.io) crypto payment gateway module for **Nuxt 3** and **Nuxt 4**.
 
-Accept **USDT, USDC, USD1, DAI, and gold-backed XAUT** across **13 blockchain networks** (TRON, Ethereum, Polygon, Arbitrum, Optimism, Base, BNB Smart Chain, Avalanche, Solana, TON, and more) with 0% chargeback risk and HMAC-SHA256 verified webhooks.
+Accept 4 stablecoins (**USDT, USDC, USD1, DAI**) and **gold-backed XAUT** across **13 mainnet networks** for deposits (11 networks for withdrawals; NEAR and Sui are deposit-only) into a unified merchant balance per asset, with no forced conversion, no rolling reserves, and HMAC-SHA256 verified webhooks.
 
 - Website: [paymos.io](https://paymos.io)
 - Documentation: [paymos.io/docs/overview](https://paymos.io/docs/overview)
@@ -36,15 +36,15 @@ export default defineNuxtConfig({
 Configure server credentials via environment variables:
 
 ```env
-NUXT_PAYMOS_API_KEY=pm_live_...
+NUXT_PAYMOS_API_KEY=pk_live_...
 NUXT_PAYMOS_API_SECRET=...
-NUXT_PAYMOS_PROJECT_ID=...
+NUXT_PAYMOS_PROJECT_ID=prj_...
 NUXT_PAYMOS_WEBHOOK_SECRET=whsec_...
 ```
 
 ## Usage
 
-### Create a Hosted Stablecoin Checkout (`server/api/checkout.post.ts`)
+### Create a Hosted Checkout (`server/api/checkout.post.ts`)
 
 ```ts
 import { createPaymosCheckout } from '@paymos/nuxt/server'

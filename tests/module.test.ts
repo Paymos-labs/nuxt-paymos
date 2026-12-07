@@ -33,9 +33,9 @@ describe("@paymos/nuxt module", () => {
 
     paymosModule(
       {
-        apiKey: "pm_test_key_123",
-        apiSecret: "pm_test_secret_456",
-        projectId: "proj_001",
+        apiKey: "pk_test_key_123",
+        apiSecret: "sk_test_secret_456",
+        projectId: "prj_001",
         webhookSecret: "whsec_test_789",
         environment: "sandbox",
       },
@@ -43,9 +43,9 @@ describe("@paymos/nuxt module", () => {
     );
 
     expect(nuxt.options.runtimeConfig.paymos).toEqual({
-      apiKey: "pm_test_key_123",
-      apiSecret: "pm_test_secret_456",
-      projectId: "proj_001",
+      apiKey: "pk_test_key_123",
+      apiSecret: "sk_test_secret_456",
+      projectId: "prj_001",
       webhookSecret: "whsec_test_789",
       baseUrl: "https://api.paymos.io",
     });

@@ -61,7 +61,7 @@ const MODULE_DEFAULTS: PaymosNuxtModule["defaults"] = {
 };
 
 /**
- * Official Nuxt 3 / Nuxt 4 module for Paymos non-custodial stablecoin payments.
+ * Official Nuxt 3 / Nuxt 4 module for Paymos crypto payments.
  *
  * Registers private server runtimeConfig (`runtimeConfig.paymos`) and safe public
  * runtimeConfig (`runtimeConfig.public.paymos`) without leaking secrets to the client bundle.
