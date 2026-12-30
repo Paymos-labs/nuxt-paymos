@@ -1,5 +1,11 @@
 # Changelog
 
+## [Unreleased]
+
+## [1.0.2] - 2026-12-30
+
+- fix(plugins,sdks): harden webhook env parity, retry storms, SSRF, redirects & release scripts (Waves 3-10)
+
 ## 1.0.0 (2026-12-06)
 
 - Initial release of `@paymos/nuxt` for Nuxt 3 and Nuxt 4.

@@ -1,6 +1,6 @@
 {
   "name": "@paymos/nuxt",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "Official Paymos crypto payment gateway module for Nuxt 3 and Nuxt 4 — accept USDT, USDC, USD1, DAI, and gold-backed XAUT across 13 mainnet networks.",
   "keywords": [
     "nuxt",

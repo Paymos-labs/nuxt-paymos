@@ -119,7 +119,7 @@ describe("@paymos/nuxt module", () => {
       event_type: "invoice.paid",
       version: 1,
       occurred_at: Math.floor(Date.now() / 1000),
-      data: { invoice_id: "inv_123" },
+      data: { invoice_id: "inv_123", is_test: true },
     });
     const header = buildSignatureHeader(secret, body);
 
@@ -137,5 +137,101 @@ describe("@paymos/nuxt module", () => {
   it("returns false when webhook headers or secret are missing", () => {
     expect(verifyPaymosNuxtWebhook("{}", {}, "")).toBe(false);
     expect(verifyPaymosNuxtWebhook("{}", {}, "whsec_test")).toBe(false);
+  });
+
+  it("enforces whsec_live_/whsec_test_ parity and strict boolean data.is_test while preserving helper contracts (R10-A5-02)", () => {
+    const now = Math.floor(Date.now() / 1000);
+    const liveSecret = "whsec_live_nuxt_1";
+    const testSecret = "whsec_test_nuxt_1";
+    const genericSecret = "whsec_generic_nuxt_1";
+
+    // usePaymosServerClient rejects conflicting apiKey vs webhookSecret prefix
+    expect(() =>
+      usePaymosServerClient({
+        apiKey: "pk_live_nuxt_1",
+        apiSecret: "sk_live_nuxt_1",
+        webhookSecret: testSecret,
+      })
+    ).toThrow(/environment_mismatch/);
+
+    const makeSigned = (secret: string, data: Record<string, unknown>) => {
+      const body = JSON.stringify({
+        event_id: "evt_nuxt_env_1",
+        event_type: "invoice.paid",
+        version: 1,
+        occurred_at: now,
+        data,
+      });
+      return { body, headers: { "x-webhook-signature": buildSignatureHeader(secret, body, now) } };
+    };
+
+    // Valid live event passes both verify (boolean true) and parse
+    const validLive = makeSigned(liveSecret, { invoice_id: "inv_live", is_test: false });
+    expect(
+      verifyPaymosNuxtWebhook(validLive.body, validLive.headers, liveSecret, 300, {
+        apiKey: "pk_live_nuxt_1",
+        nowSeconds: now,
+      })
+    ).toBe(true);
+    expect(
+      parsePaymosNuxtWebhook(validLive.body, validLive.headers, liveSecret, 300, {
+        apiKey: "pk_live_nuxt_1",
+        nowSeconds: now,
+      }).eventId
+    ).toBe("evt_nuxt_env_1");
+
+    // Generic unprefixed whsec_* works when apiKey/environment matches data.is_test
+    const validGenericSandbox = makeSigned(genericSecret, { invoice_id: "inv_sbx", is_test: true });
+    expect(
+      verifyPaymosNuxtWebhook(validGenericSandbox.body, validGenericSandbox.headers, genericSecret, 300, {
+        apiKey: "pk_test_nuxt_1",
+        nowSeconds: now,
+      })
+    ).toBe(true);
+
+    // Standalone unprefixed whsec_* without apiKey/environment retains compatibility
+    const standaloneGeneric = makeSigned(genericSecret, { invoice_id: "inv_standalone" });
+    expect(
+      verifyPaymosNuxtWebhook(standaloneGeneric.body, standaloneGeneric.headers, genericSecret, 300, {
+        nowSeconds: now,
+      })
+    ).toBe(true);
+
+    // Secret prefix mismatch: pk_live_ + whsec_test_ -> verify returns false, parse throws 403 environment_mismatch
+    const mismatchPrefix = makeSigned(testSecret, { invoice_id: "inv_1", is_test: false });
+    expect(
+      verifyPaymosNuxtWebhook(mismatchPrefix.body, mismatchPrefix.headers, testSecret, 300, {
+        apiKey: "pk_live_nuxt_1",
+        nowSeconds: now,
+      })
+    ).toBe(false);
+    try {
+      parsePaymosNuxtWebhook(mismatchPrefix.body, mismatchPrefix.headers, testSecret, 300, {
+        apiKey: "pk_live_nuxt_1",
+        nowSeconds: now,
+      });
+      expect.unreachable("expected parsePaymosNuxtWebhook to throw on prefix mismatch");
+    } catch (err) {
+      const e = err as Error & { code?: string; statusCode?: number };
+      expect(e.code).toBe("environment_mismatch");
+      expect(e.statusCode).toBe(403);
+    }
+
+    // Cross-env is_test: true, missing is_test, and non-boolean is_test on whsec_live_ -> verify=false, parse throws 403
+    for (const badData of [
+      { invoice_id: "inv_1", is_test: true },
+      { invoice_id: "inv_1" },
+      { invoice_id: "inv_1", is_test: "false" },
+      { invoice_id: "inv_1", is_test: 0 },
+      { invoice_id: "inv_1", is_test: null },
+    ]) {
+      const bad = makeSigned(liveSecret, badData);
+      expect(
+        verifyPaymosNuxtWebhook(bad.body, bad.headers, liveSecret, 300, { nowSeconds: now })
+      ).toBe(false);
+      expect(() =>
+        parsePaymosNuxtWebhook(bad.body, bad.headers, liveSecret, 300, { nowSeconds: now })
+      ).toThrow(/environment_mismatch/);
+    }
   });
 });
